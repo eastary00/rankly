@@ -7,6 +7,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- html2canvas для сохранения сетки/таблицы картинкой -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <!-- Supabase SDK для общей базы данных -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg-milk: #FAF6F0;
@@ -20,6 +24,7 @@
             --accent-caramel-hover: #B37642;
             --winner-bg: #EFE5D8;
             --shadow-soft: 0 10px 30px -10px rgba(43, 30, 22, 0.08);
+            --bronze-accent: #9C6B43;
         }
 
         * {
@@ -42,7 +47,7 @@
 
         /* Header */
         header {
-            background-color: rgba(250, 246, 240, 0.85);
+            background-color: rgba(250, 246, 240, 0.88);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-latte);
             position: sticky;
@@ -51,14 +56,14 @@
         }
 
         .nav-container {
-            max-width: 1320px;
+            max-width: 1380px;
             margin: 0 auto;
-            padding: 16px 24px;
+            padding: 14px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 14px;
         }
 
         .logo {
@@ -90,15 +95,16 @@
             padding: 4px;
             border-radius: 12px;
             border: 1px solid var(--border-latte);
+            flex-wrap: wrap;
         }
 
         .tab-btn {
-            padding: 8px 18px;
+            padding: 8px 16px;
             border: none;
             background: transparent;
             color: var(--text-mocha);
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13.5px;
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -110,30 +116,62 @@
             box-shadow: 0 2px 8px rgba(43, 30, 22, 0.15);
         }
 
+        .header-tools {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .sync-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 99px;
+            background-color: var(--surface-cream);
+            border: 1px solid var(--border-latte);
+            color: var(--text-mocha);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #A69588;
+        }
+
+        .sync-dot.online {
+            background-color: #3D8B5E;
+            box-shadow: 0 0 6px rgba(61, 139, 94, 0.5);
+        }
+
         /* Main Container */
         main {
-            max-width: 1320px;
+            max-width: 1380px;
             margin: 0 auto;
-            padding: 32px 24px 64px;
+            padding: 28px 24px 64px;
         }
 
         .tournament-header {
             background-color: var(--surface-card);
             border: 1px solid var(--border-latte);
             border-radius: 20px;
-            padding: 24px 28px;
-            margin-bottom: 28px;
+            padding: 22px 26px;
+            margin-bottom: 24px;
             box-shadow: var(--shadow-soft);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 18px;
         }
 
         .title-group input {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 800;
             color: var(--text-espresso);
             border: none;
@@ -151,12 +189,12 @@
 
         .subtitle {
             color: var(--text-mocha);
-            font-size: 14px;
+            font-size: 13.5px;
             margin-top: 6px;
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
 
         .pill {
@@ -171,7 +209,7 @@
 
         .controls {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
             align-items: center;
         }
@@ -186,7 +224,7 @@
         }
 
         .size-btn {
-            padding: 6px 12px;
+            padding: 6px 11px;
             border: none;
             background: transparent;
             color: var(--text-mocha);
@@ -203,16 +241,17 @@
         }
 
         .btn {
-            padding: 10px 18px;
+            padding: 9px 15px;
             border-radius: 12px;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13.5px;
             cursor: pointer;
             border: 1px solid var(--border-latte);
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            white-space: nowrap;
         }
 
         .btn-primary {
@@ -235,6 +274,16 @@
             background-color: #E8DEC8;
         }
 
+        .btn-caramel {
+            background-color: var(--accent-caramel);
+            color: #FFFFFF;
+            border-color: var(--accent-caramel);
+        }
+
+        .btn-caramel:hover {
+            background-color: var(--accent-caramel-hover);
+        }
+
         /* Section Views */
         .view-section {
             display: none;
@@ -255,8 +304,8 @@
             background-color: var(--surface-cream);
             border: 1px solid var(--border-latte);
             border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 24px;
+            padding: 18px 20px;
+            margin-bottom: 22px;
         }
 
         .setup-header {
@@ -273,6 +322,30 @@
             color: var(--text-mocha);
         }
 
+        .setup-toggles {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-espresso);
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            accent-color: var(--accent-cocoa);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
         .toggle-inputs-btn {
             background: transparent;
             border: none;
@@ -285,10 +358,10 @@
 
         .players-grid-inputs {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
             gap: 8px;
             margin-bottom: 14px;
-            max-height: 320px;
+            max-height: 290px;
             overflow-y: auto;
             padding-right: 4px;
         }
@@ -306,6 +379,7 @@
             font-size: 13px;
             font-weight: 500;
             outline: none;
+            width: 100%;
         }
 
         .player-input:focus {
@@ -314,23 +388,31 @@
 
         .setup-actions {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Exportable Canvas Area */
+        .capture-area {
+            background-color: var(--bg-milk);
+            border-radius: 18px;
+            padding: 16px;
         }
 
         .bracket-wrapper {
             overflow-x: auto;
-            padding-bottom: 20px;
+            padding-bottom: 16px;
         }
 
         .bracket {
             display: flex;
-            gap: 36px;
+            gap: 32px;
             align-items: stretch;
         }
 
         .round {
-            min-width: 210px;
+            min-width: 245px;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -356,8 +438,12 @@
             box-shadow: var(--shadow-soft);
         }
 
+        .match.bronze-match {
+            border: 1px solid var(--bronze-accent);
+        }
+
         .slot {
-            padding: 10px 14px;
+            padding: 8px 10px 8px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -373,6 +459,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            flex: 1;
         }
 
         .slot:first-child {
@@ -388,21 +475,66 @@
             color: var(--accent-cocoa);
         }
 
-        .slot.winner::after {
-            content: 'WIN';
+        .slot-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .win-tag {
             font-size: 10px;
             font-weight: 800;
             background-color: var(--accent-caramel);
             color: white;
-            padding: 2px 6px;
+            padding: 2px 5px;
+            border-radius: 5px;
+        }
+
+        .score-ctrl {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--surface-cream);
+            border: 1px solid var(--border-latte);
             border-radius: 6px;
-            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .score-val {
+            min-width: 22px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 12px;
+            color: var(--text-espresso);
+            padding: 1px 4px;
+        }
+
+        .score-step {
+            border: none;
+            background: transparent;
+            color: var(--text-mocha);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 1px 5px;
+            cursor: pointer;
+        }
+
+        .score-step:hover {
+            background-color: var(--border-latte);
+            color: var(--text-espresso);
         }
 
         .slot.empty {
             color: #B5A496;
             font-weight: 400;
             cursor: default;
+        }
+
+        .final-column-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            justify-content: center;
         }
 
         .champion-box {
@@ -429,7 +561,70 @@
             word-break: break-word;
         }
 
+        .bronze-summary {
+            background-color: var(--surface-cream);
+            border: 1px solid var(--border-latte);
+            border-radius: 14px;
+            padding: 14px 16px;
+            text-align: center;
+        }
+
+        .bronze-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--bronze-accent);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .bronze-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-espresso);
+        }
+
         /* BATTLE ROYALE LEADERBOARD VIEW */
+        .br-scoring-bar {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-latte);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .br-scoring-inputs {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .br-rule-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-mocha);
+        }
+
+        .br-rule-field input {
+            width: 68px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-latte);
+            background-color: var(--surface-cream);
+            color: var(--text-espresso);
+            font-weight: 700;
+            text-align: center;
+        }
+
         .br-controls {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr auto;
@@ -517,7 +712,7 @@
             background: var(--surface-cream);
             border: 1px solid var(--border-latte);
             color: var(--text-espresso);
-            padding: 4px 10px;
+            padding: 4px 9px;
             border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
@@ -536,6 +731,156 @@
             font-size: 16px;
             padding: 4px 8px;
         }
+
+        /* HALL OF FAME VIEW */
+        .hof-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 18px;
+        }
+
+        .hof-card {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-latte);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .hof-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .hof-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-espresso);
+        }
+
+        .hof-meta {
+            font-size: 12px;
+            color: var(--text-mocha);
+        }
+
+        .podium-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: var(--surface-cream);
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .podium-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .empty-hof {
+            background-color: var(--surface-card);
+            border: 1px dashed var(--border-latte);
+            border-radius: 18px;
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--text-mocha);
+        }
+
+        /* Modal for Supabase / JSON */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(43, 30, 22, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: var(--bg-milk);
+            border: 1px solid var(--border-latte);
+            border-radius: 20px;
+            max-width: 520px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(43, 30, 22, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 13.5px;
+            color: var(--text-mocha);
+        }
+
+        .modal-field label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-espresso);
+            margin-bottom: 4px;
+        }
+
+        .sql-hint {
+            background-color: var(--surface-cream);
+            border: 1px solid var(--border-latte);
+            border-radius: 10px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11.5px;
+            color: var(--text-espresso);
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--accent-cocoa);
+            color: var(--bg-milk);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(43, 30, 22, 0.25);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 400;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Read-only mode when Supabase connected without admin unlock */
+        body.viewer-locked .admin-only {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
@@ -549,6 +894,13 @@
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('bracket')">Сетка 1v1 / Команды</button>
             <button class="tab-btn" onclick="switchTab('br')">Battle Royale (Очки)</button>
+            <button class="tab-btn" onclick="switchTab('hof')">Зал славы (<span id="hofCount">0</span>)</button>
+        </div>
+        <div class="header-tools">
+            <button class="sync-badge" onclick="openSyncModal()" title="Настройка общей базы Supabase и режима админа">
+                <span class="sync-dot" id="syncDot"></span>
+                <span id="syncStatusText">Локальный режим</span>
+            </button>
         </div>
     </div>
 </header>
@@ -559,26 +911,39 @@
             <input type="text" id="tourneyTitle" value="Rankary Cup #1 — Weekend Clash" oninput="saveState()">
             <div class="subtitle">
                 <span class="pill" id="modeBadge">Single Elimination • 8 слотов</span>
-                <span>Кликните по названию, чтобы изменить</span>
+                <span id="headerHint">Кликните по названию, чтобы изменить</span>
             </div>
         </div>
         <div class="controls">
-            <div class="size-switcher" id="sizeSwitcher" title="Количество участников в сетке">
+            <div class="size-switcher admin-only" id="sizeSwitcher" title="Количество участников в сетке">
                 <button class="size-btn" data-size="8" onclick="changeBracketSize(8)">8</button>
                 <button class="size-btn" data-size="16" onclick="changeBracketSize(16)">16</button>
                 <button class="size-btn" data-size="32" onclick="changeBracketSize(32)">32</button>
                 <button class="size-btn" data-size="64" onclick="changeBracketSize(64)">64</button>
             </div>
-            <button class="btn btn-secondary" onclick="resetCurrentMode()">Сбросить результаты</button>
+            <button class="btn btn-caramel admin-only" id="archiveBtn" onclick="archiveTournament()">В зал славы</button>
+            <button class="btn btn-secondary" id="screenshotBtn" onclick="downloadScreenshot()">Скриншот PNG</button>
+            <button class="btn btn-secondary admin-only" onclick="exportJson()">Экспорт JSON</button>
+            <label class="btn btn-secondary admin-only" style="cursor:pointer;">
+                Импорт JSON
+                <input type="file" accept=".json" style="display:none;" onchange="importJson(event)">
+            </label>
+            <button class="btn btn-secondary admin-only" id="resetBtn" onclick="resetCurrentMode()">Сбросить</button>
         </div>
     </div>
 
     <!-- РЕЖИМ 1: ТУРНИРНАЯ СЕТКА -->
     <section id="view-bracket" class="view-section active">
-        <div class="setup-bar">
+        <div class="setup-bar admin-only">
             <div class="setup-header">
                 <h3>Участники сетки (<span id="slotsCountLabel">8</span> слотов):</h3>
-                <button class="toggle-inputs-btn" id="toggleInputsBtn" onclick="toggleInputsPanel()">Свернуть список</button>
+                <div class="setup-toggles">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="thirdPlaceToggle" onchange="toggleThirdPlace()">
+                        Матч за 3-е место
+                    </label>
+                    <button class="toggle-inputs-btn" id="toggleInputsBtn" onclick="toggleInputsPanel()">Свернуть список</button>
+                </div>
             </div>
             <div class="players-grid-inputs" id="bracketInputs"></div>
             <div class="setup-actions">
@@ -587,37 +952,102 @@
             </div>
         </div>
 
-        <div class="bracket-wrapper">
-            <div class="bracket" id="bracketContainer"></div>
+        <div class="capture-area" id="bracketCaptureArea">
+            <div class="bracket-wrapper">
+                <div class="bracket" id="bracketContainer"></div>
+            </div>
         </div>
     </section>
 
     <!-- РЕЖИМ 2: BATTLE ROYALE ТАБЛИЦА -->
     <section id="view-br" class="view-section">
-        <div class="br-controls">
+        <div class="br-scoring-bar admin-only">
+            <div class="br-scoring-inputs">
+                <div class="br-rule-field">
+                    <span>Очков за 1 килл:</span>
+                    <input type="number" id="brKillPointsInput" min="0" step="0.5" onchange="updateBrRules()">
+                </div>
+                <div class="br-rule-field">
+                    <span>Очков за Топ-1 (победу):</span>
+                    <input type="number" id="brWinPointsInput" min="0" step="1" onchange="updateBrRules()">
+                </div>
+            </div>
+            <span style="font-size: 12.5px; color: var(--text-mocha);">Таблица пересчитывается автоматически</span>
+        </div>
+
+        <div class="br-controls admin-only">
             <input type="text" id="brName" class="player-input" placeholder="Ник игрока или тег команды (например, Eterny)">
-            <input type="number" id="brKills" class="player-input" placeholder="Киллы (2 очка за килл)" min="0">
-            <input type="number" id="brWins" class="player-input" placeholder="Победы / Топ-1 (15 очков)" min="0">
+            <input type="number" id="brKills" class="player-input" placeholder="Киллы" min="0">
+            <input type="number" id="brWins" class="player-input" placeholder="Победы (Топ-1)" min="0">
             <button class="btn btn-primary" onclick="addBrEntry()">+ Добавить</button>
         </div>
 
-        <div class="table-card">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 70px;">Место</th>
-                        <th>Участник / Команда</th>
-                        <th>Киллы</th>
-                        <th>Победы (Топ-1)</th>
-                        <th>Всего очков</th>
-                        <th style="text-align: right;">Управление</th>
-                    </tr>
-                </thead>
-                <tbody id="brTableBody"></tbody>
-            </table>
+        <div class="capture-area" id="brCaptureArea">
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">Место</th>
+                            <th>Участник / Команда</th>
+                            <th>Киллы</th>
+                            <th>Победы (Топ-1)</th>
+                            <th>Всего очков</th>
+                            <th class="admin-only" style="text-align: right;">Управление</th>
+                        </tr>
+                    </thead>
+                    <tbody id="brTableBody"></tbody>
+                </table>
+            </div>
         </div>
     </section>
+
+    <!-- РЕЖИМ 3: ЗАЛ СЛАВЫ -->
+    <section id="view-hof" class="view-section">
+        <div id="hofContainer"></div>
+    </section>
 </main>
+
+<!-- МОДАЛКА СИНХРОНИЗАЦИИ SUPABASE -->
+<div class="modal-backdrop" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Общая база данных (Supabase Live)</h3>
+            <button class="delete-btn" onclick="closeSyncModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <p>Подключите бесплатный проект <strong>Supabase</strong>, чтобы зрители по ссылке видели ваши обновления сетки и очков в реальном времени.</p>
+            <div class="modal-field">
+                <label>Supabase Project URL</label>
+                <input type="text" id="sbUrlInput" class="player-input" placeholder="https://xxxx.supabase.co">
+            </div>
+            <div class="modal-field">
+                <label>Supabase Anon Public Key</label>
+                <input type="text" id="sbKeyInput" class="player-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
+            </div>
+            <div class="modal-field">
+                <label>Пароль админа (для редактирования при включённой базе)</label>
+                <input type="password" id="sbAdminPassInput" class="player-input" placeholder="Оставьте пустым, если редактируют все">
+            </div>
+            <details>
+                <summary style="cursor:pointer; font-weight:600; color:var(--accent-cocoa);">SQL для создания таблицы в Supabase (1 клик)</summary>
+                <div class="sql-hint">create table rankary_rooms (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table rankary_rooms enable row level security;
+create policy "public_rw" on rankary_rooms for all using (true) with check (true);
+alter publication supabase_realtime add table rankary_rooms;</div>
+            </details>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+                <button class="btn btn-secondary" onclick="disconnectSupabase()">Отключить базу</button>
+                <button class="btn btn-primary" onclick="connectSupabaseFromModal()">Сохранить и подключить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
     const seedNames = ["Eterny", "Eastary", "Vampstars", "Kthaea", "Qeaim", "Ayeth", "Erkia", "Ynrete"];
@@ -640,11 +1070,13 @@
                 if (r === 0) {
                     matches.push({
                         slots: [players[m * 2] || `Игрок ${m * 2 + 1}`, players[m * 2 + 1] || `Игрок ${m * 2 + 2}`],
+                        scores: [0, 0],
                         winner: null
                     });
                 } else {
                     matches.push({
                         slots: [null, null],
+                        scores: [0, 0],
                         winner: null
                     });
                 }
@@ -658,51 +1090,198 @@
         title: "Rankary Cup #1 — Weekend Clash",
         activeTab: "bracket",
         bracketSize: 8,
+        enableThirdPlace: true,
+        thirdPlaceMatch: { slots: [null, null], scores: [0, 0], winner: null },
         players: generateDefaultPlayers(8),
         rounds: null,
+        brRules: { killPts: 2, winPts: 15 },
         brLeaderboard: [
             { id: 1, name: "Eterny", kills: 14, wins: 2 },
             { id: 2, name: "Eastary", kills: 11, wins: 1 },
             { id: 3, name: "Vampstars", kills: 9, wins: 1 },
             { id: 4, name: "Kthaea", kills: 8, wins: 0 }
-        ]
+        ],
+        hallOfFame: []
     };
     defaultState.rounds = createEmptyRounds(8, defaultState.players);
 
-    let saved = JSON.parse(localStorage.getItem('rankary_state_v2'));
-    let state = saved && Array.isArray(saved.rounds) ? saved : JSON.parse(JSON.stringify(defaultState));
+    function normalizeState(raw) {
+        if (!raw || !Array.isArray(raw.rounds)) return JSON.parse(JSON.stringify(defaultState));
+        raw.rounds.forEach(r => r.forEach(m => {
+            if (!Array.isArray(m.scores)) m.scores = [0, 0];
+        }));
+        if (typeof raw.enableThirdPlace !== 'boolean') raw.enableThirdPlace = true;
+        if (!raw.thirdPlaceMatch) raw.thirdPlaceMatch = { slots: [null, null], scores: [0, 0], winner: null };
+        if (!Array.isArray(raw.thirdPlaceMatch.scores)) raw.thirdPlaceMatch.scores = [0, 0];
+        if (!raw.brRules) raw.brRules = { killPts: 2, winPts: 15 };
+        if (!Array.isArray(raw.hallOfFame)) raw.hallOfFame = [];
+        return raw;
+    }
+
+    let saved = JSON.parse(localStorage.getItem('rankary_state_v3'));
+    let state = normalizeState(saved);
+
+    // --- SUPABASE LIVE SYNC ---
+    let sbConfig = JSON.parse(localStorage.getItem('rankary_sb_config') || 'null');
+    let sbClient = null;
+    let isAdminUnlocked = true;
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function updateLockUI() {
+        document.body.classList.toggle('viewer-locked', !isAdminUnlocked);
+        document.getElementById('tourneyTitle').readOnly = !isAdminUnlocked;
+    }
+
+    async function initSupabaseSync() {
+        const dot = document.getElementById('syncDot');
+        const txt = document.getElementById('syncStatusText');
+
+        if (!sbConfig || !sbConfig.url || !sbConfig.key) {
+            dot.classList.remove('online');
+            txt.textContent = 'Локальный режим';
+            isAdminUnlocked = true;
+            updateLockUI();
+            return;
+        }
+
+        try {
+            sbClient = window.supabase.createClient(sbConfig.url, sbConfig.key);
+            isAdminUnlocked = !sbConfig.adminPass || sessionStorage.getItem('rankary_admin_ok') === sbConfig.adminPass;
+            updateLockUI();
+
+            const { data } = await sbClient.from('rankary_rooms').select('data').eq('id', 'main').maybeSingle();
+            if (data && data.data) {
+                state = normalizeState(data.data);
+                refreshAllUI();
+            } else if (isAdminUnlocked) {
+                await sbClient.from('rankary_rooms').upsert({ id: 'main', data: state });
+            }
+
+            sbClient
+                .channel('rankary-live')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'rankary_rooms', filter: 'id=eq.main' }, payload => {
+                    if (payload.new && payload.new.data) {
+                        state = normalizeState(payload.new.data);
+                        refreshAllUI();
+                    }
+                })
+                .subscribe();
+
+            dot.classList.add('online');
+            txt.textContent = isAdminUnlocked ? 'Live • Админ' : 'Live • Зритель';
+        } catch (e) {
+            dot.classList.remove('online');
+            txt.textContent = 'Ошибка базы';
+        }
+    }
+
+    async function pushToSupabase() {
+        if (!sbClient || !isAdminUnlocked) return;
+        await sbClient.from('rankary_rooms').upsert({ id: 'main', data: state, updated_at: new Date().toISOString() });
+    }
+
+    function openSyncModal() {
+        document.getElementById('sbUrlInput').value = sbConfig?.url || '';
+        document.getElementById('sbKeyInput').value = sbConfig?.key || '';
+        document.getElementById('sbAdminPassInput').value = sbConfig?.adminPass || '';
+        document.getElementById('syncModal').classList.add('open');
+    }
+
+    function closeSyncModal() {
+        document.getElementById('syncModal').classList.remove('open');
+    }
+
+    function connectSupabaseFromModal() {
+        const url = document.getElementById('sbUrlInput').value.trim();
+        const key = document.getElementById('sbKeyInput').value.trim();
+        const adminPass = document.getElementById('sbAdminPassInput').value.trim();
+        if (!url || !key) {
+            showToast('Укажите URL и Public Key из Supabase');
+            return;
+        }
+        sbConfig = { url, key, adminPass };
+        localStorage.setItem('rankary_sb_config', JSON.stringify(sbConfig));
+        if (adminPass) {
+            const entered = prompt('Введите пароль админа для этого браузера:');
+            if (entered === adminPass) sessionStorage.setItem('rankary_admin_ok', adminPass);
+        }
+        closeSyncModal();
+        initSupabaseSync();
+        showToast('Синхронизация подключена');
+    }
+
+    function disconnectSupabase() {
+        localStorage.removeItem('rankary_sb_config');
+        sbConfig = null;
+        sbClient = null;
+        closeSyncModal();
+        initSupabaseSync();
+        showToast('Переключено в локальный режим');
+    }
 
     function saveState() {
         state.title = document.getElementById('tourneyTitle').value;
-        localStorage.setItem('rankary_state_v2', JSON.stringify(state));
+        localStorage.setItem('rankary_state_v3', JSON.stringify(state));
+        pushToSupabase();
     }
 
     function updateHeaderMeta() {
-        document.getElementById('modeBadge').textContent = state.activeTab === 'bracket'
-            ? `Single Elimination • ${state.bracketSize} слотов`
-            : 'Battle Royale • 1 килл = 2 очка, Топ-1 = 15 очков';
+        const badge = document.getElementById('modeBadge');
+        const sizeSwitcher = document.getElementById('sizeSwitcher');
+        const screenshotBtn = document.getElementById('screenshotBtn');
+        const archiveBtn = document.getElementById('archiveBtn');
+        const resetBtn = document.getElementById('resetBtn');
 
-        document.getElementById('sizeSwitcher').style.display = state.activeTab === 'bracket' ? 'flex' : 'none';
+        if (state.activeTab === 'bracket') {
+            badge.textContent = `Single Elimination • ${state.bracketSize} слотов` + (state.enableThirdPlace ? ' + 3-е место' : '');
+            sizeSwitcher.style.display = isAdminUnlocked ? 'flex' : 'none';
+            screenshotBtn.style.display = 'inline-flex';
+            archiveBtn.style.display = isAdminUnlocked ? 'inline-flex' : 'none';
+            resetBtn.style.display = isAdminUnlocked ? 'inline-flex' : 'none';
+        } else if (state.activeTab === 'br') {
+            badge.textContent = `Battle Royale • Килл = ${state.brRules.killPts} очк., Топ-1 = ${state.brRules.winPts} очк.`;
+            sizeSwitcher.style.display = 'none';
+            screenshotBtn.style.display = 'inline-flex';
+            archiveBtn.style.display = isAdminUnlocked ? 'inline-flex' : 'none';
+            resetBtn.style.display = isAdminUnlocked ? 'inline-flex' : 'none';
+        } else {
+            badge.textContent = `Зал славы • Архив турниров (${state.hallOfFame.length})`;
+            sizeSwitcher.style.display = 'none';
+            screenshotBtn.style.display = 'none';
+            archiveBtn.style.display = 'none';
+            resetBtn.style.display = 'none';
+        }
+
         document.querySelectorAll('.size-btn').forEach(btn => {
             btn.classList.toggle('active', parseInt(btn.dataset.size) === state.bracketSize);
         });
         document.getElementById('slotsCountLabel').textContent = state.bracketSize;
+        document.getElementById('hofCount').textContent = state.hallOfFame.length;
     }
 
     function switchTab(tab) {
         state.activeTab = tab;
+        const tabKeys = ['bracket', 'br', 'hof'];
         document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
-            btn.classList.toggle('active', (idx === 0 && tab === 'bracket') || (idx === 1 && tab === 'br'));
+            btn.classList.toggle('active', tabKeys[idx] === tab);
         });
-        document.getElementById('view-bracket').classList.toggle('active', tab === 'bracket');
-        document.getElementById('view-br').classList.toggle('active', tab === 'br');
+        tabKeys.forEach(k => {
+            document.getElementById(`view-${k}`).classList.toggle('active', k === tab);
+        });
         updateHeaderMeta();
         saveState();
     }
 
-    // --- ЛОГИКА МАСШТАБИРУЕМОЙ СЕТКИ ---
+    // --- ЛОГИКА СЕТКИ ---
     function changeBracketSize(newSize) {
-        if (state.bracketSize === newSize) return;
+        if (!isAdminUnlocked || state.bracketSize === newSize) return;
         const updatedPlayers = [];
         for (let i = 0; i < newSize; i++) {
             updatedPlayers.push(state.players[i] || seedNames[i] || `Игрок ${i + 1}`);
@@ -710,10 +1289,34 @@
         state.bracketSize = newSize;
         state.players = updatedPlayers;
         state.rounds = createEmptyRounds(newSize, state.players);
+        state.thirdPlaceMatch = { slots: [null, null], scores: [0, 0], winner: null };
         initBracketInputs();
         renderBracket();
         updateHeaderMeta();
         saveState();
+    }
+
+    function toggleThirdPlace() {
+        if (!isAdminUnlocked) return;
+        state.enableThirdPlace = document.getElementById('thirdPlaceToggle').checked;
+        syncThirdPlaceSlots();
+        renderBracket();
+        updateHeaderMeta();
+        saveState();
+    }
+
+    function syncThirdPlaceSlots() {
+        const totalRounds = state.rounds.length;
+        if (totalRounds < 2) return;
+        const sfMatches = state.rounds[totalRounds - 2];
+        const loser0 = (sfMatches[0].winner !== null) ? sfMatches[0].slots[1 - sfMatches[0].winner] : null;
+        const loser1 = (sfMatches[1].winner !== null) ? sfMatches[1].slots[1 - sfMatches[1].winner] : null;
+
+        if (state.thirdPlaceMatch.slots[0] !== loser0 || state.thirdPlaceMatch.slots[1] !== loser1) {
+            state.thirdPlaceMatch.slots = [loser0, loser1];
+            state.thirdPlaceMatch.scores = [0, 0];
+            state.thirdPlaceMatch.winner = null;
+        }
     }
 
     function toggleInputsPanel() {
@@ -734,19 +1337,24 @@
             input.id = `p-input-${i}`;
             container.appendChild(input);
         }
+        document.getElementById('thirdPlaceToggle').checked = state.enableThirdPlace;
     }
 
     function applyPlayersToBracket() {
+        if (!isAdminUnlocked) return;
         for (let i = 0; i < state.bracketSize; i++) {
             const val = document.getElementById(`p-input-${i}`).value.trim();
             state.players[i] = val || `Игрок ${i + 1}`;
         }
         state.rounds = createEmptyRounds(state.bracketSize, state.players);
+        state.thirdPlaceMatch = { slots: [null, null], scores: [0, 0], winner: null };
         renderBracket();
         saveState();
+        showToast('Сетка обновлена');
     }
 
     function shufflePlayers() {
+        if (!isAdminUnlocked) return;
         for (let i = 0; i < state.bracketSize; i++) {
             const el = document.getElementById(`p-input-${i}`);
             if (el) state.players[i] = el.value.trim() || `Игрок ${i + 1}`;
@@ -757,8 +1365,10 @@
         }
         initBracketInputs();
         state.rounds = createEmptyRounds(state.bracketSize, state.players);
+        state.thirdPlaceMatch = { slots: [null, null], scores: [0, 0], winner: null };
         renderBracket();
         saveState();
+        showToast('Участники перемешаны');
     }
 
     function clearDownstream(roundIdx, matchIdx) {
@@ -769,6 +1379,7 @@
         while (curRound < state.rounds.length) {
             const targetMatch = state.rounds[curRound][curMatch];
             targetMatch.slots[curSlot] = null;
+            targetMatch.scores = [0, 0];
             targetMatch.winner = null;
             curSlot = curMatch % 2;
             curMatch = Math.floor(curMatch / 2);
@@ -776,7 +1387,27 @@
         }
     }
 
-    function advanceWinner(roundIdx, matchIdx, slotIdx) {
+    function changeMatchScore(event, roundIdx, matchIdx, slotIdx, delta, isBronze = false) {
+        event.stopPropagation();
+        if (!isAdminUnlocked) return;
+        const match = isBronze ? state.thirdPlaceMatch : state.rounds[roundIdx][matchIdx];
+        if (!match.slots[slotIdx]) return;
+        match.scores[slotIdx] = Math.max(0, (match.scores[slotIdx] || 0) + delta);
+        renderBracket();
+        saveState();
+    }
+
+    function advanceWinner(roundIdx, matchIdx, slotIdx, isBronze = false) {
+        if (!isAdminUnlocked) return;
+        if (isBronze) {
+            const m = state.thirdPlaceMatch;
+            if (!m.slots[slotIdx]) return;
+            m.winner = slotIdx;
+            renderBracket();
+            saveState();
+            return;
+        }
+
         const match = state.rounds[roundIdx][matchIdx];
         const player = match.slots[slotIdx];
         if (!player) return;
@@ -790,6 +1421,7 @@
             state.rounds[roundIdx + 1][nextMatchIdx].slots[nextSlotIdx] = player;
         }
 
+        syncThirdPlaceSlots();
         renderBracket();
         saveState();
     }
@@ -803,33 +1435,55 @@
         return `1/${stageDenom} финала`;
     }
 
+    function buildMatchCardHTML(m, rIdx, mIdx, isBronze = false) {
+        const p0 = m.slots[0];
+        const p1 = m.slots[1];
+        const s0 = m.scores?.[0] || 0;
+        const s1 = m.scores?.[1] || 0;
+        const w0 = m.winner === 0 ? 'winner' : '';
+        const w1 = m.winner === 1 ? 'winner' : '';
+        const e0 = !p0 ? 'empty' : '';
+        const e1 = !p1 ? 'empty' : '';
+
+        const renderControls = (player, slotIdx, isWin) => {
+            if (!player) return '';
+            return `
+                <div class="slot-right">
+                    ${isWin ? '<span class="win-tag">WIN</span>' : ''}
+                    <div class="score-ctrl" onclick="event.stopPropagation()">
+                        <button class="score-step admin-only" onclick="changeMatchScore(event, ${rIdx}, ${mIdx}, ${slotIdx}, -1, ${isBronze})">−</button>
+                        <span class="score-val">${slotIdx === 0 ? s0 : s1}</span>
+                        <button class="score-step admin-only" onclick="changeMatchScore(event, ${rIdx}, ${mIdx}, ${slotIdx}, 1, ${isBronze})">+</button>
+                    </div>
+                </div>
+            `;
+        };
+
+        return `
+            <div class="match ${isBronze ? 'bronze-match' : ''}">
+                <div class="slot ${e0} ${w0}" onclick="advanceWinner(${rIdx}, ${mIdx}, 0, ${isBronze})">
+                    <span class="slot-name">${p0 || 'Ожидание...'}</span>
+                    ${renderControls(p0, 0, m.winner === 0)}
+                </div>
+                <div class="slot ${e1} ${w1}" onclick="advanceWinner(${rIdx}, ${mIdx}, 1, ${isBronze})">
+                    <span class="slot-name">${p1 || 'Ожидание...'}</span>
+                    ${renderControls(p1, 1, m.winner === 1)}
+                </div>
+            </div>
+        `;
+    }
+
     function renderBracket() {
         const container = document.getElementById('bracketContainer');
         const totalRounds = state.rounds.length;
-        container.style.minWidth = `${(totalRounds + 1) * 235}px`;
+        container.style.minWidth = `${(totalRounds + 1) * 265}px`;
 
         let html = '';
         state.rounds.forEach((matches, rIdx) => {
             html += `<div class="round">`;
             html += `<div class="round-title">${getRoundTitle(rIdx, totalRounds)}</div>`;
             matches.forEach((m, mIdx) => {
-                const p0 = m.slots[0];
-                const p1 = m.slots[1];
-                const w0 = m.winner === 0 ? 'winner' : '';
-                const w1 = m.winner === 1 ? 'winner' : '';
-                const e0 = !p0 ? 'empty' : '';
-                const e1 = !p1 ? 'empty' : '';
-
-                html += `
-                    <div class="match">
-                        <div class="slot ${e0} ${w0}" onclick="advanceWinner(${rIdx}, ${mIdx}, 0)">
-                            <span class="slot-name">${p0 || 'Ожидание...'}</span>
-                        </div>
-                        <div class="slot ${e1} ${w1}" onclick="advanceWinner(${rIdx}, ${mIdx}, 1)">
-                            <span class="slot-name">${p1 || 'Ожидание...'}</span>
-                        </div>
-                    </div>
-                `;
+                html += buildMatchCardHTML(m, rIdx, mIdx, false);
             });
             html += `</div>`;
         });
@@ -839,12 +1493,27 @@
             ? finalMatch.slots[finalMatch.winner]
             : '—';
 
+        const bm = state.thirdPlaceMatch;
+        const thirdWinner = (bm && bm.winner !== null && bm.slots[bm.winner]) ? bm.slots[bm.winner] : '—';
+
         html += `
             <div class="round">
-                <div class="round-title">Победитель</div>
-                <div class="champion-box">
-                    <div class="champion-label">Чемпион Rankary</div>
-                    <div class="champion-name">${champ}</div>
+                <div class="round-title">Итоги</div>
+                <div class="final-column-stack">
+                    <div class="champion-box">
+                        <div class="champion-label">Чемпион Rankary</div>
+                        <div class="champion-name">${champ}</div>
+                    </div>
+                    ${state.enableThirdPlace ? `
+                        <div>
+                            <div class="round-title" style="margin-bottom:8px;">Матч за 3-е место</div>
+                            ${buildMatchCardHTML(bm, 0, 0, true)}
+                            <div class="bronze-summary" style="margin-top:10px;">
+                                <div class="bronze-label">Бронзовый призёр (3 место)</div>
+                                <div class="bronze-name">${thirdWinner}</div>
+                            </div>
+                        </div>
+                    ` : ''}
                 </div>
             </div>
         `;
@@ -854,10 +1523,22 @@
 
     // --- ЛОГИКА BATTLE ROYALE ---
     function calcPoints(item) {
-        return (item.kills * 2) + (item.wins * 15);
+        return (item.kills * (state.brRules?.killPts ?? 2)) + (item.wins * (state.brRules?.winPts ?? 15));
+    }
+
+    function updateBrRules() {
+        if (!isAdminUnlocked) return;
+        const kp = parseFloat(document.getElementById('brKillPointsInput').value);
+        const wp = parseFloat(document.getElementById('brWinPointsInput').value);
+        state.brRules.killPts = isNaN(kp) ? 0 : kp;
+        state.brRules.winPts = isNaN(wp) ? 0 : wp;
+        renderBrTable();
+        updateHeaderMeta();
+        saveState();
     }
 
     function addBrEntry() {
+        if (!isAdminUnlocked) return;
         const nameEl = document.getElementById('brName');
         const killsEl = document.getElementById('brKills');
         const winsEl = document.getElementById('brWins');
@@ -884,6 +1565,7 @@
     }
 
     function updateBrStat(id, field, delta) {
+        if (!isAdminUnlocked) return;
         const item = state.brLeaderboard.find(x => x.id === id);
         if (!item) return;
         item[field] = Math.max(0, item[field] + delta);
@@ -892,12 +1574,16 @@
     }
 
     function deleteBrEntry(id) {
+        if (!isAdminUnlocked) return;
         state.brLeaderboard = state.brLeaderboard.filter(x => x.id !== id);
         renderBrTable();
         saveState();
     }
 
     function renderBrTable() {
+        document.getElementById('brKillPointsInput').value = state.brRules.killPts;
+        document.getElementById('brWinPointsInput').value = state.brRules.winPts;
+
         const tbody = document.getElementById('brTableBody');
         const sorted = [...state.brLeaderboard].sort((a, b) => calcPoints(b) - calcPoints(a));
 
@@ -909,14 +1595,14 @@
                     <td><strong>${item.name}</strong></td>
                     <td>
                         ${item.kills} 
-                        <button class="mini-btn" onclick="updateBrStat(${item.id}, 'kills', 1)">+1</button>
+                        <button class="mini-btn admin-only" onclick="updateBrStat(${item.id}, 'kills', 1)">+1</button>
                     </td>
                     <td>
                         ${item.wins} 
-                        <button class="mini-btn" onclick="updateBrStat(${item.id}, 'wins', 1)">+1</button>
+                        <button class="mini-btn admin-only" onclick="updateBrStat(${item.id}, 'wins', 1)">+1</button>
                     </td>
                     <td><span class="score-pill">${calcPoints(item)} pts</span></td>
-                    <td style="text-align: right;">
+                    <td class="admin-only" style="text-align: right;">
                         <button class="delete-btn" title="Удалить" onclick="deleteBrEntry(${item.id})">✕</button>
                     </td>
                 </tr>
@@ -924,23 +1610,170 @@
         }).join('');
     }
 
+    // --- ЗАЛ СЛАВЫ ---
+    function archiveTournament() {
+        if (!isAdminUnlocked) return;
+        let podium = [];
+        let formatLabel = '';
+
+        if (state.activeTab === 'bracket') {
+            const totalRounds = state.rounds.length;
+            const finalMatch = state.rounds[totalRounds - 1][0];
+            if (!finalMatch || finalMatch.winner === null) {
+                showToast('Сначала определите победителя в финале!');
+                return;
+            }
+            const first = finalMatch.slots[finalMatch.winner];
+            const second = finalMatch.slots[1 - finalMatch.winner];
+            const third = (state.enableThirdPlace && state.thirdPlaceMatch.winner !== null)
+                ? state.thirdPlaceMatch.slots[state.thirdPlaceMatch.winner]
+                : '—';
+
+            podium = [
+                { place: '1 место', name: first },
+                { place: '2 место', name: second },
+                { place: '3 место', name: third }
+            ];
+            formatLabel = `Сетка (${state.bracketSize} слотов)`;
+        } else {
+            const sorted = [...state.brLeaderboard].sort((a, b) => calcPoints(b) - calcPoints(a));
+            if (sorted.length === 0) {
+                showToast('Таблица Battle Royale пуста');
+                return;
+            }
+            podium = sorted.slice(0, 3).map((item, i) => ({
+                place: `${i + 1} место`,
+                name: `${item.name} (${calcPoints(item)} pts)`
+            }));
+            formatLabel = 'Battle Royale';
+        }
+
+        state.hallOfFame.unshift({
+            id: Date.now(),
+            title: state.title || 'Rankary Cup',
+            date: new Date().toLocaleDateString('ru-RU'),
+            format: formatLabel,
+            podium
+        });
+
+        renderHallOfFame();
+        updateHeaderMeta();
+        saveState();
+        showToast('Турнир сохранён в Зал славы!');
+    }
+
+    function deleteHofEntry(id) {
+        if (!isAdminUnlocked) return;
+        state.hallOfFame = state.hallOfFame.filter(x => x.id !== id);
+        renderHallOfFame();
+        updateHeaderMeta();
+        saveState();
+    }
+
+    function renderHallOfFame() {
+        const container = document.getElementById('hofContainer');
+        if (!state.hallOfFame.length) {
+            container.innerHTML = `
+                <div class="empty-hof">
+                    <h3 style="margin-bottom:6px; color:var(--text-espresso);">Зал славы пока пуст</h3>
+                    <p>Завершите турнир в сетке или Battle Royale и нажмите <strong>«В зал славы»</strong>, чтобы сохранить призёров.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = `<div class="hof-grid">` + state.hallOfFame.map(entry => `
+            <div class="hof-card">
+                <div class="hof-top">
+                    <div>
+                        <div class="hof-title">${entry.title}</div>
+                        <div class="hof-meta">${entry.date} • ${entry.format}</div>
+                    </div>
+                    <button class="delete-btn admin-only" title="Удалить запись" onclick="deleteHofEntry(${entry.id})">✕</button>
+                </div>
+                <div class="podium-list">
+                    ${entry.podium.map(p => `
+                        <div class="podium-row">
+                            <span style="color:var(--text-mocha);">${p.place}</span>
+                            <span>${p.name}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('') + `</div>`;
+    }
+
+    // --- СКРИНШОТ И ЭКСПОРТ / ИМПОРТ ---
+    async function downloadScreenshot() {
+        const targetId = state.activeTab === 'bracket' ? 'bracketCaptureArea' : 'brCaptureArea';
+        const el = document.getElementById(targetId);
+        if (!el || typeof html2canvas === 'undefined') return;
+
+        showToast('Генерируем картинку...');
+        const canvas = await html2canvas(el, {
+            backgroundColor: '#FAF6F0',
+            scale: 2
+        });
+        const link = document.createElement('a');
+        link.download = `${(state.title || 'rankary').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+
+    function exportJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.download = `rankary-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.href = URL.createObjectURL(blob);
+        link.click();
+        showToast('JSON-файл скачан');
+    }
+
+    function importJson(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                state = normalizeState(parsed);
+                refreshAllUI();
+                saveState();
+                showToast('Данные загружены из JSON');
+            } catch {
+                showToast('Ошибка чтения JSON-файла');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
     function resetCurrentMode() {
+        if (!isAdminUnlocked) return;
         if (state.activeTab === 'bracket') {
             state.rounds = createEmptyRounds(state.bracketSize, state.players);
+            state.thirdPlaceMatch = { slots: [null, null], scores: [0, 0], winner: null };
             renderBracket();
-        } else {
+        } else if (state.activeTab === 'br') {
             state.brLeaderboard = [];
             renderBrTable();
         }
         saveState();
+        showToast('Результаты сброшены');
+    }
+
+    function refreshAllUI() {
+        document.getElementById('tourneyTitle').value = state.title;
+        initBracketInputs();
+        renderBracket();
+        renderBrTable();
+        renderHallOfFame();
+        switchTab(state.activeTab);
     }
 
     // Инициализация
-    document.getElementById('tourneyTitle').value = state.title;
-    initBracketInputs();
-    renderBracket();
-    renderBrTable();
-    switchTab(state.activeTab);
+    refreshAllUI();
+    initSupabaseSync();
 </script>
 
 </body>
